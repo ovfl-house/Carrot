@@ -8,13 +8,16 @@
 |---|---|---|---|
 | **Carrot Project** | `CarrotProject/` | 비공개 | 액션 RTS. 스팀 출시가 목표 |
 | **Control Labs** | `CarrotProject/` 안의 씬 하나 | 빌드만 배포 | 3가지 조작으로 아군 NPC와 함께 적군 NPC를 무찌르는 게임 규칙 |
-| **Carrot Labs** | `CarrotLabs/` | 저장소까지 공개 | Control Labs에서 파생된 장난감. 아직 없음 |
+| **Carrot Labs** | `CarrotLabs/` | 저장소까지 공개 | Carrot Project에서 영감을 받아 나중에 새로 만들 별개 프로젝트. 아직 없음 |
 
 **Control Labs**는 저장소가 비공개라 유료 에셋을 그대로 쓴다.
 「3가지 조작이 된다」에서 멈추지 않고 **적과 싸우는 구체적 상황 안에서** 조작감을 보는 씬이다.
 목적은 인디 게임 개발 씬에 기여하는 것.
 
-**Carrot Labs** 이 목적(인디 게임 개발 씬에 기여)을 확대해서 저장소를 공개까지 한다. 그래서 유료 에셋을 대거 들어내고 형태도 단순해진다.
+Carrot Project(Control Labs 포함)와 **Carrot Labs**는 한 줄기가 아니라 두 프로젝트다.
+Carrot Labs는 Control Labs·Carrot Project를 분리·일반화한 파생물이 **아니라**, 거기서 영감을 받아
+Control Labs → Carrot Project 순서가 끝난 뒤 **나중에** 따로 착수한다. 목적은 같다(인디 게임 개발 씬에 기여) —
+그래서 유료 에셋 없이 처음부터 만들고 형태도 단순해진다.
 포맷은 고정이다 — **2D 사이드뷰 + 육각형 타일 오토배틀러 + 플레이어 캐릭터 + 3가지 조작법 + 당신의 규칙.**
 하나부터 열까지 고칠 수 있는 자유도는 엔진을 만드는 것과 다르지 않으므로, 고정한 것은 고정으로 둔다.
 
@@ -97,13 +100,14 @@ python Wiki/review_tags.py --reset <문서>   # 그 문서의 t-ok을 전부 t-r
 
 ## 루트 위키 (`Wiki/`)
 
-- `Wiki/Plan.html` — 「조작감 비교 기반 프로젝트 분리 계획」. 무엇을 왜 그 순서로 할지는 전부 거기에 있다.
+- `Wiki/Plan.html` — Carrot Labs 착수 자료. **지금 진행 중이 아니다** — 나중에 착수할 때 참고할 조사·판단 기록.
 - `Wiki/wiki.cmd` → <http://127.0.0.1:8765/index.html>. 포트는 `8765`.
 - 문서가 평평하다(하위 폴더 없음). `DevLog/`도 `Archive/`도 없다 — 일지는 각 프로젝트 위키가 갖는다.
 
 **이 위키가 다루는 것은 이번 Carrot 프로젝트 전반의 흐름 관리이다.**
-Carrot 프로젝트는 Carrot Project 게임 출시를 목표로, Control Labs 빌드 공개 및 공유 - Carrot Labs 저장소 커뮤니티에 공유 - Carrot Project 게임 출시라는 단계를 밟는다.
-이 단계를 생각하며 현재의 작업 상황과 앞으로의 필요한 작업들을 바깥에서 관리한다.
+한 줄기는 Control Labs 빌드 공개 및 공유 → (끝나면) Carrot Project 게임 출시다.
+Carrot Labs는 그 줄기의 파생이 아니라 거기서 영감을 받아 **나중에** 따로 착수하는 별개 프로젝트라 이 순서와 무관하다.
+이 흐름을 생각하며 현재의 작업 상황과 앞으로의 필요한 작업들을 바깥에서 관리한다.
 CarrotProject 내부의 기획·구현 문서는 그 프로젝트 자신의 `Wiki/`가 소유한다. 여기로 옮겨오지 않는다.
 다만 Carrot 안에 하위 프로젝트 폴더 구조가 드러나 있어 연결이 보장되므로, 이 위키의 html 문서에서
 하위 프로젝트(`CarrotProject/`, `CarrotLabs/`) 문서로 링크를 거는 것은 허용한다. 소유권만 옮기지 않을 뿐이다.
@@ -132,27 +136,26 @@ Labs의 경우에는 개발 중에는 위키를 담지 않기에 여기서 다�
   **`git add -f`를 쓰지 말 것.** 올릴 것이 생기면 `.gitignore`에 한 줄을 더한다.
 - **이 파일도 공개로 나간다**(`.gitignore`의 `!/CLAUDE.md`). 비공개 프로젝트 내부 사정을 여기에 적지 않는다.
 - `Wiki/index.html`의 `../CarrotProject/...` 링크는 **웹에서 404다.** 로컬 전용이고, 그래야 맞다.
-- **분리 계획이 끝나면 이 Pages는 내린다.** 목적이 「계획이 굴러가는 동안 폰에서 읽는 것」뿐이라
+- **단계 흐름 관리가 끝나면 이 Pages는 내린다.** 목적이 「진행 중에 폰에서 읽는 것」뿐이라
   끝난 뒤에도 공개로 두면 이유 없이 노출만 남는다.
 
 ## CarrotProject 를 건드릴 때
 
 `CarrotProject/CLAUDE.md`가 그 프로젝트의 규약이다. **반드시 먼저 읽는다.**
-분리 작업은 원본을 건드리지 않는다 — 원본은 액션 RTS를 그대로 계속한다.
+Carrot Labs 작업은 CarrotProject를 건드리지 않는다 — CarrotProject는 자신의 순서(Control Labs → 본편 출시)를 그대로 계속한다.
 
-## 공개 저장소를 만들 때
+## Carrot Labs를 착수할 때 — 나중 일
 
-`Wiki/Plan.html` 4장 순서를 따른다. 저장소는 `ovfl-house/CarrotLabs`로 **이미 팠다(2026-08-13, 비공개)**.
-골격 커밋 하나가 올라가 있고, `Wiki/Plan.html` 3장이 전부 끝난 뒤에 공개로 돌린다.
+**지금 진행 중인 작업이 아니다.** Control Labs가 끝나고 Carrot Project 본편으로 넘어간 뒤,
+그와는 별개로 **나중에** 착수한다. `CarrotLabs`는 `CarrotProject`·`Control Labs`의 파생물이 아니라
+거기서 **영감만 받아** 새로 만드는 별개 프로젝트다 — 코드를 그대로 옮기거나 동기화하는 관계가 아니다.
 
-공개 전 필수 (`Wiki/Plan.html` 3장) — 하나라도 남으면 라이선스 위반이 공개된 채로 박제된다:
+착수 시점에 참고할 조사·판단은 `Wiki/Plan.html`에 있다(새 저장소로 팔지, 라이선스를 어떻게 걷어낼지 등).
+저장소는 `ovfl-house/CarrotLabs`로 **골격만 미리 파둔 상태다(2026-08-13, 비공개)**.
+`Wiki/Plan.html` 3장은 실제 착수 시점에 여전히 유효한지 다시 판단해서 쓴다. 공개로 돌리기 전 필수(하나라도 남으면
+라이선스 위반이 공개된 채로 박제된다):
 
 1. 구매 에셋(Layer Lab, Lana Studio, CelerisLab, OccaSoftware, DOTween) **0개**
 2. `Packages/manifest.json`의 로컬 패키지 `com.ovfl.utilities` 제거
 3. 캐릭터는 캡슐/사각형 도형으로 새로 만든다 (비교에는 그림이 방해다)
 4. 히스토리 세탁은 **하지 않는다.** 새로 파고 필요한 것만 옮긴다.
-
-## 원본과의 방향
-
-조작 스크립트가 갈라지면 **`CarrotLabs`(공개)가 원본**, `CarrotProject`가 복사본이다.
-개선은 항상 **공개 → 비공개** 방향으로만 흐른다. 반대로 하면 옮길 때마다 다시 세탁해야 한다.

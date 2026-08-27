@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>공통 요소와 개별 규칙 요소 분리</title>
+<link rel="stylesheet" href="wiki.css">
+<script src="wiki-edit.js" defer></script>
+</head>
+<body>
+
+<a class="backlink" href="index.html">← 문서 목록</a>
+
+<h1>공통 요소와 개별 규칙 요소 분리</h1>
+
+<h2>이미 있는 기준 <span class="status s-fixed"></span> <span class="tag t-review"></span></h2>
+<p>
+<code>CarrotProject/CLAUDE.md</code>와 <code>Controls/README.md</code> · <code>Rules/README.md</code>에 이미 있다.
+</p>
+<ul>
+<li><b>몸이 실제로 하는 일만 진짜 공용이다</b> &mdash; <code>CharacterMover</code>(이동 실행) · <code>PlayerCombat</code>(피해) ·
+  <code>CharacterStats</code>(수치) · <code>Castable</code>/<code>CastTypes</code>(시전 프로토콜). 조작법 무관.</li>
+<li><b>어떤 입력으로, 어떤 규칙에 따라 그걸 부르는가는 조작법 소관</b> &mdash; <code>Controls/&lt;조작법&gt;/</code>.</li>
+<li><b>규칙이 조작법을 여럿 지원한다 = 그 조작법들에서 완전히 똑같이 성립한다.</b>
+  <code>Rules/&lt;조합&gt;/</code> 안에 <code>if (scheme == ...)</code>가 생기면 공통화가 덜 된 게 아니라
+  <b>사실 하나의 규칙이 아니라는 신호</b>다.</li>
+<li>애매하면: <b>규칙의 선언인가, 전장의 사실인가?</b> 선언(무엇을 세는지·UI에 뜨는지)이면 규칙 폴더,
+  사실(크기·간격·좌표 변환)이면 공용.</li>
+</ul>
+
+<h2>코드로 확인한 것 <span class="status s-fixed"></span> <span class="tag t-review"></span></h2>
+<p>
+<code>Rules/Lol/MassGame/MassGameDirector.cs</code>와 <code>Rules/Lol/_Battle/</code>을 읽었다 &mdash;
+<b>조작법 분기가 0개다.</b> <code>PossessionController</code>(조작법 무관 몸 배선)만 참조하고
+<code>LolController</code> 등은 참조하지 않는다.
+</p>
+<p>
+그런데도 <code>Rules/Lol/</code> 아래 있는 이유는 코드가 롤식에 묶여서가 아니라,
+<b>엘리스식·세피리아식으로 아직 테스트를 못 해봤기 때문이다</b>
+(DevLog: "엘리스/세피리아에 Castable을 집어 쓸 컨트롤러가 아직 없어서").
+</p>
+
+<h2>결론 <span class="status s-fixed"></span> <span class="tag t-review"></span></h2>
+<p>
+<b>공통/개별 분리는 대부분 이미 끝나 있다.</b> 막힌 것은 분리 기준이 아니라
+<b><code>Controls/Elis/</code> · <code>Controls/Sepiria/</code>에 <code>MassGame</code>이 요구하는 몸의 동작
+(기본 공격 등 스킬 캐스팅)을 부를 컨트롤러가 없다</b>는 것.
+</p>
+
+<h2>다음 작업 <span class="status s-fixed"></span> <span class="tag t-review"></span></h2>
+<ol>
+<li><code>MassGame</code> · <code>_Battle</code>을 <code>Rules/Lol/</code>에서
+  <code>Rules/Lol+Elis+Sepiria/</code>(가칭 <code>ControlLabs/</code>)로 옮긴다.
+  컴파일이 깨지는 지점이 있으면 그게 진짜 숨은 조작법 의존이다.</li>
+<li>엘리스식 · 세피리아식용 컨트롤러(스킬 구현체 포함)를 <code>Controls/README.md</code> 원칙대로
+  조작법마다 새로 만든다 &mdash; 이게 진짜 남은 작업이다.</li>
+<li>옮기면서 판별이 애매한 개별 요소가 나오면 「이미 있는 기준」의 질문으로 하나씩 건다.</li>
+</ol>
+
+</body>
+</html>
