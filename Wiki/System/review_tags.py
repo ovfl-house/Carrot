@@ -5,9 +5,9 @@
     python Wiki/System/review_tags.py --reset <문서>
                                                → 그 문서의 t-ok을 전부 t-review로 되돌린다
 
-배치가 평평한 위키에서는 `python Wiki/review_tags.py`다. 어느 쪽이든 index.html이 있는 곳을
-루트로 잡으므로 스크립트는 고치지 않는다. --reset에 넘기는 문서 경로도 그 루트 기준이다
-(예: `Docs/Setup.html`).
+**배치는 모든 위키에서 같다** — index.html · launcher.cmd · wiki.port · Docs/ · System/.
+이 파일은 System/에 있고 위키 루트는 그 부모다. --reset에 넘기는 문서 경로도 그 루트
+기준이다 (예: `Docs/Setup.html`).
 
 축이 둘이다. 헷갈리지 말 것 —
   .status  기획이 정해졌는가        확정 / 미정 / 해당 없음   (문서를 쓰는 사람이 붙인다)
@@ -36,21 +36,18 @@ import re
 import sys
 
 def wiki_root():
-    """index.html이 있는 곳이 위키 루트다.
+    """위키 루트는 이 파일이 든 System/의 부모다.
 
-    이 스크립트가 위키 루트에 그냥 놓여 있든(평평한 위키), System/ 같은 하위 폴더에
-    들어가 있든 똑같이 동작해야 한다 — 위키마다 배치가 달라도 사본은 하나로 유지하기 위해서다.
+    전에는 index.html을 위로 찾아 올라가 평평한 배치까지 받아들였다. 배치를 통일한 뒤로
+    그 유연함은 「어디에 두든 알아서 돈다」는 뜻이 되어 **배치가 다시 갈릴 여지**만 남긴다.
+    그래서 자리를 못박고, 맞지 않으면 엉뚱한 폴더를 훑는 대신 여기서 죽는다.
     """
-    here = os.path.dirname(os.path.abspath(__file__))
-    d = here
-    for _ in range(3):
-        if os.path.isfile(os.path.join(d, "index.html")):
-            return d
-        parent = os.path.dirname(d)
-        if parent == d:
-            break
-        d = parent
-    return here
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if not os.path.isfile(os.path.join(root, "index.html")):
+        raise SystemExit(
+            "위키 배치가 맞지 않는다 — %s 에 index.html이 없다.\n"
+            "review_tags.py는 <위키>/System/ 에 있어야 한다." % root)
+    return root
 
 
 ROOT = wiki_root()

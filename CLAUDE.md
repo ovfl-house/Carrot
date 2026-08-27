@@ -44,11 +44,22 @@ Control Labs → Carrot Project 순서가 끝난 뒤 **나중에** 따로 착수
 
 ## 위키 규약 — 세 저장소 공통
 
-위키는 저장소마다 하나씩 `Wiki/`에 있다. **구성 · 스타일 · 편집기 · 태그 체계는 전부 같은 것을 쓴다.**
+위키는 저장소마다 하나씩 `Wiki/`에 있다. **배치 · 구성 · 스타일 · 편집기 · 태그 체계는 전부 같은 것을 쓴다.**
+
+```
+Wiki/
+├─ index.html   문서 목록. 여기부터 읽는다
+├─ launcher.cmd 서버 실행 런처 — System/wiki.cmd로 넘기기만 한다
+├─ wiki.port    이 위키의 포트. 위키마다 다른 유일한 값
+├─ Docs/        문서
+└─ System/      프로그램 — wiki.css · wiki-edit.js · serve.py · wiki.cmd · review_tags.py
+```
 
 - `Wiki/index.html` — 문서 목록. **세션 시작 시 여기부터 읽는다.**
-- 파일 구성은 `wiki.css`(스타일) · `wiki-edit.js`(편집 UI) · `serve.py` + `wiki.cmd`(로컬 서버).
-- 브라우저에서 고치려면 `Wiki/wiki.cmd`를 실행한다.
+- **배치가 같다는 것을 코드가 전제한다.** `serve.py`와 `review_tags.py`는 위키 루트를
+  「자기가 든 `System/`의 부모」로 잡고, 거기에 `index.html`이 없으면 에러를 내고 죽는다.
+  2026-08-27까지는 평평했다(문서와 프로그램 파일이 한 폴더에 섞여 있었다).
+- 브라우저에서 고치려면 `Wiki/launcher.cmd`를 실행한다.
   **`file://`로 열면 편집 버튼이 뜨지 않는다** — 브라우저가 파일에 쓸 방법이 없어서다.
 - **포트는 위키마다 다르다.** 루트 `8765`, `CarrotProject` `8766`.
   같은 포트를 쓰면 나중에 뜬 쪽이 조용히 죽고 브라우저는 먼저 뜬 위키를 보여준다.
@@ -97,14 +108,14 @@ class를 바꾸면 글자도 따라 바뀌니 둘이 어긋날 일이 없다.
 「지금 할 것」「막힘」처럼 상태를 알리는 **자유 문구**라서 이것만 `span` 안에 글자를 적는다
 (`<span class="tag t-now">채택</span>`). 검토 태그와 나란히 붙고, 이것이 달렸다고 검토가 끝난 것은 아니다.
 
-### 태그 자동화 — `Wiki/review_tags.py`
+### 태그 자동화 — `Wiki/System/review_tags.py`
 
 **문서를 새로 만들거나 고쳤으면 끝에 돌린다.** 새 섹션이 태그 없이 남지 않게.
 
 ```
-python Wiki/review_tags.py            # 태그 없는 h2/h3에 t-review를 찍는다 (멱등)
-python Wiki/review_tags.py --check    # 안 고치고 현황만 센다
-python Wiki/review_tags.py --reset <문서>   # 그 문서의 t-ok을 전부 t-review로 되돌린다
+python Wiki/System/review_tags.py            # 태그 없는 h2/h3에 t-review를 찍는다 (멱등)
+python Wiki/System/review_tags.py --check    # 안 고치고 현황만 센다
+python Wiki/System/review_tags.py --reset <문서>   # 그 문서의 t-ok을 전부 t-review로 되돌린다
 ```
 
 - 문서 전체를 손봤으면 `--reset <문서>`를 걸고 사용자가 다시 읽는다.
@@ -116,9 +127,9 @@ python Wiki/review_tags.py --reset <문서>   # 그 문서의 t-ok을 전부 t-r
 
 ## 루트 위키 (`Wiki/`)
 
-- `Wiki/Plan.html` — Carrot Labs 착수 자료. **지금 진행 중이 아니다** — 나중에 착수할 때 참고할 조사·판단 기록.
-- `Wiki/wiki.cmd` → <http://127.0.0.1:8765/index.html>. 포트는 `8765`.
-- 문서가 평평하다(하위 폴더 없음). `DevLog/`도 `Archive/`도 없다 — 일지는 각 프로젝트 위키가 갖는다.
+- `Wiki/Docs/Plan.html` — Carrot Labs 착수 자료. **지금 진행 중이 아니다** — 나중에 착수할 때 참고할 조사·판단 기록.
+- `Wiki/launcher.cmd` → <http://127.0.0.1:8765/index.html>. 포트는 `8765`(`Wiki/wiki.port`).
+- 문서는 `Wiki/Docs/` 밑에 평평하게 둔다(더 나눌 만큼 많지 않다). `DevLog/`도 `Archive/`도 없다 — 일지는 각 프로젝트 위키가 갖는다.
 
 **이 위키가 다루는 것은 이번 Carrot 프로젝트 전반의 흐름 관리이다.**
 한 줄기는 Control Labs 빌드 공개 및 공유 → (끝나면) Carrot Project 게임 출시다.
@@ -166,9 +177,9 @@ Carrot Labs 작업은 CarrotProject를 건드리지 않는다 — CarrotProject�
 그와는 별개로 **나중에** 착수한다. `CarrotLabs`는 `CarrotProject`·`Control Labs`의 파생물이 아니라
 거기서 **영감만 받아** 새로 만드는 별개 프로젝트다 — 코드를 그대로 옮기거나 동기화하는 관계가 아니다.
 
-착수 시점에 참고할 조사·판단은 `Wiki/Plan.html`에 있다(새 저장소로 팔지, 라이선스를 어떻게 걷어낼지 등).
+착수 시점에 참고할 조사·판단은 `Wiki/Docs/Plan.html`에 있다(새 저장소로 팔지, 라이선스를 어떻게 걷어낼지 등).
 저장소는 `ovfl-house/CarrotLabs`로 **골격만 미리 파둔 상태다(2026-08-13, 비공개)**.
-`Wiki/Plan.html` 3장은 실제 착수 시점에 여전히 유효한지 다시 판단해서 쓴다. 공개로 돌리기 전 필수(하나라도 남으면
+`Wiki/Docs/Plan.html` 3장은 실제 착수 시점에 여전히 유효한지 다시 판단해서 쓴다. 공개로 돌리기 전 필수(하나라도 남으면
 라이선스 위반이 공개된 채로 박제된다):
 
 1. 구매 에셋(Layer Lab, Lana Studio, CelerisLab, OccaSoftware, DOTween) **0개**

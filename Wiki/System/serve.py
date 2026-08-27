@@ -3,8 +3,8 @@
     python Wiki/System/serve.py          →  서버만 띄운다
     python Wiki/System/serve.py --open   →  띄운 뒤 브라우저로 index.html을 연다
 
-배치가 평평한 위키에서는 `python Wiki/serve.py`다. 어느 쪽이든 index.html이 있는 곳을
-루트로 잡으므로 스크립트는 고치지 않는다.
+**배치는 모든 위키에서 같다** — index.html · launcher.cmd · wiki.port · Docs/ · System/.
+이 파일은 System/에 있고 위키 루트는 그 부모다. 배치가 다르면 뜨지 않는다.
 
 **포트는 이 파일에 적지 않는다.** index.html 옆의 `wiki.port`에서 읽는다 —
 위키마다 달라야 하는 유일한 값이라, 소스에 박아 두면 사본이 영영 같아질 수 없다.
@@ -25,21 +25,18 @@ DEFAULT_PORT = 8760
 
 
 def wiki_root():
-    """index.html이 있는 곳이 위키 루트다.
+    """위키 루트는 이 파일이 든 System/의 부모다.
 
-    이 스크립트가 위키 루트에 그냥 놓여 있든(평평한 위키), System/ 같은 하위 폴더에
-    들어가 있든 똑같이 동작해야 한다 — 위키마다 배치가 달라도 사본은 하나로 유지하기 위해서다.
+    전에는 index.html을 위로 찾아 올라가 평평한 배치까지 받아들였다. 배치를 통일한 뒤로
+    그 유연함은 「어디에 두든 알아서 돈다」는 뜻이 되어 **배치가 다시 갈릴 여지**만 남긴다.
+    그래서 자리를 못박고, 맞지 않으면 조용히 엉뚱한 폴더를 서빙하는 대신 여기서 죽는다.
     """
-    here = os.path.dirname(os.path.abspath(__file__))
-    d = here
-    for _ in range(3):
-        if os.path.isfile(os.path.join(d, "index.html")):
-            return d
-        parent = os.path.dirname(d)
-        if parent == d:
-            break
-        d = parent
-    return here
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if not os.path.isfile(os.path.join(root, "index.html")):
+        raise SystemExit(
+            "위키 배치가 맞지 않는다 — %s 에 index.html이 없다.\n"
+            "serve.py는 <위키>/System/ 에 있어야 한다." % root)
+    return root
 
 
 def wiki_port(root):
