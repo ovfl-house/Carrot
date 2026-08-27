@@ -3,6 +3,7 @@
 # 무언가를 추가할 때는 반드시 여기에 한 줄을 더하는 방식으로만 한다. `git add -f` 금지.
 /*
 !/.gitignore
+!/.gitattributes
 !/CLAUDE.md
 !/Wiki/
 !/index.html

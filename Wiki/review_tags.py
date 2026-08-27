@@ -1,9 +1,13 @@
 """섹션 검토 태그를 찍고 세어 본다.
 
-    python Wiki/review_tags.py          → 태그 없는 h2/h3에 「사람이 문장 검토 필요함」를 찍는다
-    python Wiki/review_tags.py --check  → 아무것도 안 고치고 현황만 센다
-    python Wiki/review_tags.py --reset <문서>
-                                        → 그 문서의 t-ok을 전부 t-review로 되돌린다
+    python Wiki/System/review_tags.py          → 태그 없는 h2/h3에 「사람이 문장 검토 필요함」를 찍는다
+    python Wiki/System/review_tags.py --check  → 아무것도 안 고치고 현황만 센다
+    python Wiki/System/review_tags.py --reset <문서>
+                                               → 그 문서의 t-ok을 전부 t-review로 되돌린다
+
+배치가 평평한 위키에서는 `python Wiki/review_tags.py`다. 어느 쪽이든 index.html이 있는 곳을
+루트로 잡으므로 스크립트는 고치지 않는다. --reset에 넘기는 문서 경로도 그 루트 기준이다
+(예: `Docs/Setup.html`).
 
 축이 둘이다. 헷갈리지 말 것 —
   .status  기획이 정해졌는가        확정 / 미정 / 해당 없음   (문서를 쓰는 사람이 붙인다)
@@ -21,8 +25,9 @@ DevLog/와 Archive/는 제외한다. 일지는 「그때 무엇을 했는가」�
 둘 다 지금 와서 승인할 대상이 아니다. index.html도 문서가 아니라 목록이라 뺀다.
 (그런 폴더가 없는 위키에서는 그냥 걸리지 않고 지나간다.)
 
-이 스크립트는 세 저장소의 위키가 같은 것을 쓴다 — `Carrot/Wiki/`와 `CarrotProject/Wiki/`의
-사본은 동일해야 한다. 규약은 `Carrot/CLAUDE.md`의 「위키 규약 — 세 저장소 공통」.
+이 파일은 여러 위키에서 **바이트 단위로 같다.** 원본은 Projects 루트의 `Wiki/System/`이고
+사본을 퍼뜨리는 것은 `Wiki/System/sync.py`다. 여기서 직접 고치지 말고 원본을 고쳐 push 한다
+(하위에서 먼저 고쳤다면 `sync.py --pull`로 끌어올린 뒤 push).
 """
 import io
 import os
@@ -30,8 +35,26 @@ import posixpath
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
-SKIP_DIRS = ("DevLog", "Archive")
+def wiki_root():
+    """index.html이 있는 곳이 위키 루트다.
+
+    이 스크립트가 위키 루트에 그냥 놓여 있든(평평한 위키), System/ 같은 하위 폴더에
+    들어가 있든 똑같이 동작해야 한다 — 위키마다 배치가 달라도 사본은 하나로 유지하기 위해서다.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = here
+    for _ in range(3):
+        if os.path.isfile(os.path.join(d, "index.html")):
+            return d
+        parent = os.path.dirname(d)
+        if parent == d:
+            break
+        d = parent
+    return here
+
+
+ROOT = wiki_root()
+SKIP_DIRS = ("DevLog", "Archive", "System")
 SKIP_FILES = ("index.html",)
 
 # 글자는 wiki.css의 :empty::after가 넣는다 — class가 곧 문구라 둘이 어긋날 일이 없다
